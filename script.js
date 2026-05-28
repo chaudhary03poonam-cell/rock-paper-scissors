@@ -1,26 +1,49 @@
-function playGame(userChoice) {
-  const choices = ["rock", "paper", "scissors"];
+const socket = io();
 
-  const randomNumber = Math.floor(Math.random() * 3);
-  const computerChoice = choices[randomNumber];
+const statusText = document.getElementById("status");
+const resultText = document.getElementById("result");
+const choicesText = document.getElementById("choices");
+const scoreText = document.getElementById("score");
 
-  let result = "";
+function sendChoice(choice) {
+  socket.emit("choice", choice);
+  statusText.innerText = "You chose " + choice + ". Waiting for other player...";
+}
 
-  if (userChoice === computerChoice) {
-    result = "It's a tie!";
-  } 
-  else if (
-    userChoice === "rock" && computerChoice === "scissors" ||
-    userChoice === "paper" && computerChoice === "rock" ||
-    userChoice === "scissors" && computerChoice === "paper"
-  ) {
-    result = "You win!";
-  } 
-  else {
-    result = "Computer wins!";
+socket.on("players", (players) => {
+  const count = Object.keys(players).length;
+
+  if (count === 1) {
+    statusText.innerText = "You are Player 1. Waiting for Player 2...";
+  } else if (count === 2) {
+    statusText.innerText = "Two players connected. Choose rock, paper, or scissors!";
   }
 
-  document.getElementById("result").innerText = result;
-  document.getElementById("choices").innerText =
-    "You chose " + userChoice + " | Computer chose " + computerChoice;
-}
+  let scores = Object.values(players)
+    .map((p, index) => `Player ${index + 1}: ${p.score}`)
+    .join(" | ");
+
+  scoreText.innerText = scores;
+});
+
+socket.on("result", (data) => {
+  resultText.innerText = data.result;
+
+  const choices = Object.values(data.choices);
+  choicesText.innerText = `Player 1 chose ${choices[0]} | Player 2 chose ${choices[1]}`;
+
+  let scores = Object.values(data.players)
+    .map((p, index) => `Player ${index + 1}: ${p.score}`)
+    .join(" | ");
+
+  scoreText.innerText = scores;
+  statusText.innerText = "Choose again for next round!";
+});
+
+socket.on("message", (msg) => {
+  statusText.innerText = msg;
+});
+
+socket.on("full", () => {
+  statusText.innerText = "Game is full. Only 2 players allowed.";
+});

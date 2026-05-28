@@ -1,22 +1,25 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Rock Paper Scissors</title>
+  <title>Multiplayer Rock Paper Scissors</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <h1>Rock Paper Scissors</h1>
 
-  <p>Choose one:</p>
+  <p id="status">Waiting for players...</p>
 
-  <button onclick="playGame('rock')">Rock</button>
-  <button onclick="playGame('paper')">Paper</button>
-  <button onclick="playGame('scissors')">Scissors</button>
+  <div class="buttons">
+    <button onclick="sendChoice('rock')">✊ Rock</button>
+    <button onclick="sendChoice('paper')">✋ Paper</button>
+    <button onclick="sendChoice('scissors')">✌️ Scissors</button>
+  </div>
 
-  <h2 id="result">Result will show here</h2>
+  <h2 id="result"></h2>
   <p id="choices"></p>
+  <p id="score"></p>
 
+  <script src="/socket.io/socket.io.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
